@@ -24,7 +24,7 @@ if (fs.existsSync(settingsPath)) {
   catch (e) { console.error("Could not parse " + settingsPath + "; leaving it untouched. Add statusLine manually."); process.exit(1); }
   fs.writeFileSync(settingsPath + ".bak", raw);
 }
-const script = path.join(dest, "statusline.js").replace(/\/g, "/");
+const script = path.join(dest, "statusline.js").split(path.sep).join("/");
 settings.statusLine = { type: "command", command: `node "${script}"` };
 fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + "\n");
 console.log("set statusLine in " + settingsPath + " (backup: settings.json.bak)");
