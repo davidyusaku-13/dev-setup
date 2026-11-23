@@ -1,6 +1,6 @@
 # claude-code-setup
 
-My Claude Code status line plus the `/handoff` and `/pickup` commands.
+My Claude Code status line, the `/handoff` and `/pickup` commands, and a hook that makes Claude run Python through uv. Works on Windows, Linux and macOS.
 
 ```
 ~\tmp │ main │ Opus 5.5 medium │ ctx ━━━━━━ 6% │ 5h ━━━━━━ 28% 4h2m left │ wk ━━━━━━ 4% 3d19h left
@@ -25,12 +25,17 @@ git -C ~/claude-code-setup pull && node ~/claude-code-setup/install.js
 
 - Copies `statusline.js` to `~/.claude/statusline.js`
 - Copies `commands/*.md` to `~/.claude/commands/`
-- Sets only the `statusLine` key in `~/.claude/settings.json` (other settings are kept; a `.bak` copy is written first)
+- Copies `hooks/*.js` to `~/.claude/hooks/`
+- Sets the `statusLine` key and registers the hooks under `hooks.PreToolUse` in `~/.claude/settings.json` with this machine's paths. Other settings and hooks are kept, re-running never duplicates entries, and a `.bak` copy is written first.
 
 ## Commands
 
 - `/handoff` writes `.claude/handoff.md` in the current project so a fresh session can continue the work
 - `/pickup` reads that file, checks it against the repo, and resumes from the first next step
+
+## Hooks
+
+- `prefer-uv.js` (PreToolUse on Bash/PowerShell) denies raw `python`, `python3`, `py` and `pip` calls and tells Claude to use `uv run`, `uv pip` or `uvx` instead. Commands already going through uv pass.
 
 ## Editing
 

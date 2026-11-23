@@ -1,31 +1,55 @@
 #!/usr/bin/env node
-// Installs the status line and slash commands into ~/.claude.
-// Safe to re-run: files are overwritten, settings.json only gets its statusLine key set.
+// Installs the status line, slash commands and hooks into ~/.claude (Windows, Linux, macOS).
+// Safe to re-run: files are overwritten, and settings.json only gets the statusLine key
+// and this repo's hook entries set; everything else in it is kept.
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
 
 const src = __dirname;
 const dest = path.join(os.homedir(), ".claude");
-fs.mkdirSync(path.join(dest, "commands"), { recursive: true });
+// Forward slashes work in the hook/statusline command on every OS
+const fwd = (p) => p.split(path.sep).join("/");
 
 const copy = (rel) => {
-  fs.copyFileSync(path.join(src, rel), path.join(dest, rel));
-  console.log("installed " + path.join(dest, rel));
+  const to = path.join(dest, rel);
+  fs.mkdirSync(path.dirname(to), { recursive: true });
+  fs.copyFileSync(path.join(src, rel), to);
+  if (to.endsWith(".js")) fs.chmodSync(to, 0o755);
+  console.log("installed " + to);
 };
 copy("statusline.js");
-for (const f of fs.readdirSync(path.join(src, "commands"))) copy(path.join("commands", f));
+for (const dir of ["commands", "hooks"])
+  for (const f of fs.readdirSync(path.join(src, dir))) copy(path.join(dir, f));
+
+// PreToolUse hooks this repo manages: [matcher, script in ~/.claude/hooks, timeout]
+const HOOKS = [["Bash|PowerShell", "prefer-uv.js", 10]];
 
 const settingsPath = path.join(dest, "settings.json");
 let settings = {};
 if (fs.existsSync(settingsPath)) {
   const raw = fs.readFileSync(settingsPath, "utf8");
   try { settings = JSON.parse(raw); }
-  catch (e) { console.error("Could not parse " + settingsPath + "; leaving it untouched. Add statusLine manually."); process.exit(1); }
+  catch (e) { console.error("Could not parse " + settingsPath + "; leaving it untouched."); process.exit(1); }
   fs.writeFileSync(settingsPath + ".bak", raw);
 }
-const script = path.join(dest, "statusline.js").split(path.sep).join("/");
-settings.statusLine = { type: "command", command: `node "${script}"` };
+
+settings.statusLine = { type: "command", command: `node "${fwd(path.join(dest, "statusline.js"))}"` };
+
+settings.hooks = settings.hooks || {};
+let pre = settings.hooks.PreToolUse || [];
+for (const [matcher, file, timeout] of HOOKS) {
+  // Drop any earlier entry for this script (e.g. one with another machine's path), then add it fresh
+  pre = pre
+    .map((e) => ({ ...e, hooks: (e.hooks || []).filter((h) => !String(h.command || "").includes(file)) }))
+    .filter((e) => e.hooks.length);
+  pre.push({
+    matcher,
+    hooks: [{ type: "command", command: `node "${fwd(path.join(dest, "hooks", file))}"`, timeout }],
+  });
+}
+settings.hooks.PreToolUse = pre;
+
 fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + "\n");
-console.log("set statusLine in " + settingsPath + " (backup: settings.json.bak)");
+console.log("updated " + settingsPath + " (backup: settings.json.bak)");
 console.log("Done. Restart Claude Code to pick up the changes.");
