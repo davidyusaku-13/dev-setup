@@ -31,7 +31,8 @@ if (fs.existsSync(settingsPath)) {
   const raw = fs.readFileSync(settingsPath, "utf8");
   try { settings = JSON.parse(raw); }
   catch (e) { console.error("Could not parse " + settingsPath + "; leaving it untouched."); process.exit(1); }
-  fs.writeFileSync(settingsPath + ".bak", raw);
+  // Keep the very first backup (the pre-install settings); later runs don't overwrite it
+  if (!fs.existsSync(settingsPath + ".bak")) fs.writeFileSync(settingsPath + ".bak", raw);
 }
 
 settings.statusLine = { type: "command", command: `node "${fwd(path.join(dest, "statusline.js"))}"` };
@@ -51,5 +52,5 @@ for (const [matcher, file, timeout] of HOOKS) {
 settings.hooks.PreToolUse = pre;
 
 fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + "\n");
-console.log("updated " + settingsPath + " (backup: settings.json.bak)");
+console.log("updated " + settingsPath + " (pre-install backup: settings.json.bak)");
 console.log("Done. Restart Claude Code to pick up the changes.");

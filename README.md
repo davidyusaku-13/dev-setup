@@ -26,7 +26,7 @@ git -C ~/claude-code-setup pull && node ~/claude-code-setup/install.js
 - Copies `statusline.js` to `~/.claude/statusline.js`
 - Copies `commands/*.md` to `~/.claude/commands/`
 - Copies `hooks/*.js` to `~/.claude/hooks/`
-- Sets the `statusLine` key and registers the hooks under `hooks.PreToolUse` in `~/.claude/settings.json` with this machine's paths. Other settings and hooks are kept, re-running never duplicates entries, and a `.bak` copy is written first.
+- Sets the `statusLine` key and registers the hooks under `hooks.PreToolUse` in `~/.claude/settings.json` with this machine's paths. Other settings and hooks are kept, re-running never duplicates entries, and the first run saves the original as `settings.json.bak` (later runs leave that backup alone).
 
 ## Commands
 
