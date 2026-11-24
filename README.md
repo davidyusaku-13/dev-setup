@@ -26,12 +26,13 @@ git -C ~/claude-code-setup pull && node ~/claude-code-setup/install.js
 - Copies `statusline.js` to `~/.claude/statusline.js`
 - Copies `commands/*.md` to `~/.claude/commands/`
 - Copies `hooks/*.js` to `~/.claude/hooks/`
-- Sets the `statusLine` key and registers the hooks under `hooks.PreToolUse` in `~/.claude/settings.json` with this machine's paths. Other settings and hooks are kept, re-running never duplicates entries, and the first run saves the original as `settings.json.bak` (later runs leave that backup alone).
+- Sets `idleCompaction: false` and the `statusLine` key, and registers the hooks under `hooks.PreToolUse` in `~/.claude/settings.json` with this machine's paths. Other settings and hooks are kept, re-running never duplicates entries, and the first run saves the original as `settings.json.bak` (later runs leave that backup alone).
 
 ## Commands
 
 - `/handoff` writes `.claude/handoff.md` in the current project so a fresh session can continue the work
 - `/pickup` reads that file, checks it against the repo, and resumes from the first next step
+- `/keepwarm [hours]` sends a tiny keepalive turn every 30 minutes so the 1-hour prompt cache never expires while you're away. It stops itself after `hours` (default 4) with no real message; `/keepwarm stop` ends it early. Session-only: run it in each session you want kept warm. Each ping is a cached read of the whole context (about 0.1x input price), so for a 200k context, ~20 pings cost about one cache miss.
 
 ## Hooks
 

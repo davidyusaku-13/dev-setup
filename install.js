@@ -35,6 +35,9 @@ if (fs.existsSync(settingsPath)) {
   if (!fs.existsSync(settingsPath + ".bak")) fs.writeFileSync(settingsPath + ".bak", raw);
 }
 
+// Idle compaction off: /keepwarm keeps the cache warm instead
+settings.idleCompaction = false;
+
 settings.statusLine = { type: "command", command: `node "${fwd(path.join(dest, "statusline.js"))}"` };
 
 settings.hooks = settings.hooks || {};
