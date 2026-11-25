@@ -26,6 +26,7 @@ git -C ~/claude-code-setup pull && node ~/claude-code-setup/install.js
 - Copies `statusline.js` to `~/.claude/statusline.js`
 - Copies `commands/*.md` to `~/.claude/commands/`
 - Copies `hooks/*.js` to `~/.claude/hooks/`
+- Adds `**/.claude/handoff.md` and `**/.claude/handoff-auto.md` to your global git ignore file (`core.excludesFile`, or git's default `~/.config/git/ignore`), so handoffs never show up in any repo
 - Sets `idleCompaction: false` and the `statusLine` key, and registers the hooks (PreToolUse, PreCompact, PostCompact) in `~/.claude/settings.json` with this machine's paths. Other settings and hooks are kept, re-running never duplicates entries, and the first run saves the original as `settings.json.bak` (later runs leave that backup alone).
 
 ## Commands
@@ -37,7 +38,7 @@ git -C ~/claude-code-setup pull && node ~/claude-code-setup/install.js
 ## Hooks
 
 - `prefer-uv.js` (PreToolUse on Bash/PowerShell) denies raw `python`, `python3`, `py` and `pip` calls and tells Claude to use `uv run`, `uv pip` or `uvx` instead. Commands already going through uv pass.
-- `handoff-precompact.js` + `handoff-postcompact.js` make every compaction (automatic or `/compact`) write its summary as a handoff doc to `.claude/handoff-auto.md`. Before compacting, the PreCompact hook reads the transcript JSONL with a script (no tokens spent) and gives the summarizer the exact list of files changed through Write/Edit calls, so the change record is right even without git. It's a separate file from `.claude/handoff.md`, so an automatic compaction never overwrites a handoff you wrote yourself.
+- `handoff-precompact.js` + `handoff-postcompact.js` make every compaction (automatic or `/compact`) write its summary as a handoff doc to `.claude/handoff-auto.md`. Before compacting, the PreCompact hook reads the transcript JSONL with a script (no tokens spent) and gives the summarizer the exact list of files changed through Write/Edit calls, plus every other project file modified since the session started (a bounded scan that skips `.git`, `node_modules`, build output and similar), so the change record is right even without git and includes shell-made changes. It's a separate file from `.claude/handoff.md`, so an automatic compaction never overwrites a handoff you wrote yourself.
 
 ## Editing
 

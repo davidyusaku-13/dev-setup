@@ -59,4 +59,34 @@ for (const [event, matcher, file, timeout] of HOOKS) {
 
 fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + "\n");
 console.log("updated " + settingsPath + " (pre-install backup: settings.json.bak)");
+
+// Keep handoff files out of every repo through git's global ignore file (no per-repo .gitignore edits).
+// Uses core.excludesFile if set, else git's default location, which git reads without any config.
+const IGNORES = ["**/.claude/handoff.md", "**/.claude/handoff-auto.md"];
+try {
+  const { execFileSync } = require("child_process");
+  let ignoreFile = "";
+  try {
+    ignoreFile = execFileSync("git", ["config", "--global", "--get", "core.excludesFile"],
+      { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  } catch (e) {
+    if (e.code === "ENOENT") throw e; // git not installed
+  } // otherwise exit code 1: not set
+  if (ignoreFile.startsWith("~")) ignoreFile = path.join(os.homedir(), ignoreFile.slice(1));
+  if (!ignoreFile) {
+    const xdg = process.env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config");
+    ignoreFile = path.join(xdg, "git", "ignore");
+  }
+  const current = fs.existsSync(ignoreFile) ? fs.readFileSync(ignoreFile, "utf8") : "";
+  const have = new Set(current.split(/\r?\n/).map((l) => l.trim()));
+  const missing = IGNORES.filter((l) => !have.has(l));
+  if (missing.length) {
+    fs.mkdirSync(path.dirname(ignoreFile), { recursive: true });
+    const sep = current && !current.endsWith("\n") ? "\n" : "";
+    fs.appendFileSync(ignoreFile, sep + "# Claude Code handoffs (claude-code-setup)\n" + missing.join("\n") + "\n");
+    console.log("added handoff files to the global git ignore: " + ignoreFile);
+  }
+} catch (e) {
+  console.log("skipped the global git ignore (" + (e.code === "ENOENT" ? "git not found" : e.message) + ")");
+}
 console.log("Done. Restart Claude Code to pick up the changes.");
