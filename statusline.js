@@ -3,6 +3,7 @@
 const { execFileSync } = require("child_process");
 const os = require("os");
 const fs = require("fs");
+const path = require("path");
 
 const num = (v) => (typeof v === "number" && isFinite(v) ? v : null);
 
@@ -95,13 +96,28 @@ process.stdin.on("end", () => {
 
   // Context window usage
   const cw = j.context_window || {};
-  const ctx = meter("ctx", num(cw.used_percentage), "");
+  // Absent until the session's first API call; a new session's context is effectively empty
+  const ctx = meter("ctx", num(cw.used_percentage) ?? 0, "");
 
-  // Rate limits (only present on subscription plans): share used, then time until reset
-  const rl = j.rate_limits || {};
+  // Rate limits (only present on subscription plans): share used, then time until reset.
+  // They're also absent until the first API call, so remember the last ones seen (they're
+  // account-wide) and show those at startup.
+  const cacheFile = path.join(os.homedir(), ".claude", "statusline-cache.json");
+  let rl = j.rate_limits;
+  if (rl && (rl.five_hour || rl.seven_day)) {
+    const next = JSON.stringify({ five_hour: rl.five_hour, seven_day: rl.seven_day });
+    try { if (fs.readFileSync(cacheFile, "utf8") !== next) throw 0; }
+    catch (e) { try { fs.writeFileSync(cacheFile, next); } catch (e2) {} }
+  } else {
+    try { rl = JSON.parse(fs.readFileSync(cacheFile, "utf8")); } catch (e) { rl = {}; }
+  }
   const limit = (label, o) => {
-    const t = until(o && o.resets_at);
-    return meter(label, num(o && o.used_percentage), t ? t + " left" : "");
+    if (!o) return "";
+    const ms = toMs(o.resets_at);
+    // A window whose reset time has passed has started over
+    if (ms !== null && ms <= Date.now()) return meter(label, 0, "");
+    const t = until(o.resets_at);
+    return meter(label, num(o.used_percentage), t ? t + " left" : "");
   };
   const five = limit("5h", rl.five_hour);
   const week = limit("wk", rl.seven_day);
