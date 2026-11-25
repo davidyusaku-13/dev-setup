@@ -26,17 +26,18 @@ git -C ~/claude-code-setup pull && node ~/claude-code-setup/install.js
 - Copies `statusline.js` to `~/.claude/statusline.js`
 - Copies `commands/*.md` to `~/.claude/commands/`
 - Copies `hooks/*.js` to `~/.claude/hooks/`
-- Sets `idleCompaction: false` and the `statusLine` key, and registers the hooks under `hooks.PreToolUse` in `~/.claude/settings.json` with this machine's paths. Other settings and hooks are kept, re-running never duplicates entries, and the first run saves the original as `settings.json.bak` (later runs leave that backup alone).
+- Sets `idleCompaction: false` and the `statusLine` key, and registers the hooks (PreToolUse, PreCompact, PostCompact) in `~/.claude/settings.json` with this machine's paths. Other settings and hooks are kept, re-running never duplicates entries, and the first run saves the original as `settings.json.bak` (later runs leave that backup alone).
 
 ## Commands
 
 - `/handoff` writes `.claude/handoff.md` in the current project so a fresh session can continue the work
-- `/pickup` reads that file, checks it against the repo, and resumes from the first next step
+- `/pickup` reads that file (or `.claude/handoff-auto.md`, whichever is newer), checks it against the repo, and resumes from the first next step
 - `/keepwarm [hours]` sends a tiny keepalive turn every 30 minutes so the 1-hour prompt cache never expires while you're away. It stops itself after `hours` (default 4) with no real message; `/keepwarm stop` ends it early. Session-only: run it in each session you want kept warm. Each ping is a cached read of the whole context (about 0.1x input price), so for a 200k context, ~20 pings cost about one cache miss.
 
 ## Hooks
 
 - `prefer-uv.js` (PreToolUse on Bash/PowerShell) denies raw `python`, `python3`, `py` and `pip` calls and tells Claude to use `uv run`, `uv pip` or `uvx` instead. Commands already going through uv pass.
+- `handoff-precompact.js` + `handoff-postcompact.js` make every compaction (automatic or `/compact`) write its summary as a handoff doc to `.claude/handoff-auto.md`. Before compacting, the PreCompact hook reads the transcript JSONL with a script (no tokens spent) and gives the summarizer the exact list of files changed through Write/Edit calls, so the change record is right even without git. It's a separate file from `.claude/handoff.md`, so an automatic compaction never overwrites a handoff you wrote yourself.
 
 ## Editing
 

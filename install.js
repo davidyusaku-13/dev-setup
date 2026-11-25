@@ -22,8 +22,12 @@ copy("statusline.js");
 for (const dir of ["commands", "hooks"])
   for (const f of fs.readdirSync(path.join(src, dir))) copy(path.join(dir, f));
 
-// PreToolUse hooks this repo manages: [matcher, script in ~/.claude/hooks, timeout]
-const HOOKS = [["Bash|PowerShell", "prefer-uv.js", 10]];
+// Hooks this repo manages: [event, matcher (null = every trigger), script in ~/.claude/hooks, timeout]
+const HOOKS = [
+  ["PreToolUse", "Bash|PowerShell", "prefer-uv.js", 10],
+  ["PreCompact", null, "handoff-precompact.js", 30],
+  ["PostCompact", null, "handoff-postcompact.js", 30],
+];
 
 const settingsPath = path.join(dest, "settings.json");
 let settings = {};
@@ -41,18 +45,17 @@ settings.idleCompaction = false;
 settings.statusLine = { type: "command", command: `node "${fwd(path.join(dest, "statusline.js"))}"` };
 
 settings.hooks = settings.hooks || {};
-let pre = settings.hooks.PreToolUse || [];
-for (const [matcher, file, timeout] of HOOKS) {
+for (const [event, matcher, file, timeout] of HOOKS) {
   // Drop any earlier entry for this script (e.g. one with another machine's path), then add it fresh
-  pre = pre
+  const entries = (settings.hooks[event] || [])
     .map((e) => ({ ...e, hooks: (e.hooks || []).filter((h) => !String(h.command || "").includes(file)) }))
     .filter((e) => e.hooks.length);
-  pre.push({
-    matcher,
+  entries.push({
+    ...(matcher ? { matcher } : {}),
     hooks: [{ type: "command", command: `node "${fwd(path.join(dest, "hooks", file))}"`, timeout }],
   });
+  settings.hooks[event] = entries;
 }
-settings.hooks.PreToolUse = pre;
 
 fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + "\n");
 console.log("updated " + settingsPath + " (pre-install backup: settings.json.bak)");
