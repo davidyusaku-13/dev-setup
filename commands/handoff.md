@@ -11,7 +11,7 @@ Sections:
 2. **Current state**: what works, what's in progress, uncommitted changes, build/test status (run `git status` if this is a repo)
 3. **Decisions**: each decision with its reason
 4. **Dead ends**: approaches tried that failed, and why. Be specific so they aren't retried.
-5. **Key files**: path plus one line on its role or what changed
+5. **Key files**: every file created, modified or deleted this session, with one line on what changed; then any other files the next session must read, with one line on their role. When the folder isn't a git repo, this list is the only record of what changed.
 6. **Next steps**: ordered list; the first item is the immediate next action
 7. **Open questions**: anything waiting on the user
 
