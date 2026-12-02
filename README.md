@@ -1,6 +1,6 @@
-# claude-code-setup
+# dev-setup
 
-My Claude Code status line, the `/handoff` and `/pickup` commands, and hooks that make Claude run Python through uv and write Conventional Commits. Works on Windows, Linux and macOS.
+My Claude Code status line, the `/handoff` and `/pickup` commands, hooks that make Claude run Python through uv and write Conventional Commits (all on Windows, Linux and macOS), and my [Herdr](#herdr) customizations.
 
 ```
 ~\tmp │ main │ Opus 5.5 medium │ ctx ▰▱▱▱▱▱ 6% │ 5h ━━━━━━ 28% 4h2m left │ wk ━━━━━━ 4% 3d19h left
@@ -11,14 +11,14 @@ My Claude Code status line, the `/handoff` and `/pickup` commands, and hooks tha
 Requires `git` and `node`.
 
 ```sh
-gh repo clone davidyusaku-13/claude-code-setup ~/claude-code-setup
-node ~/claude-code-setup/install.js
+gh repo clone davidyusaku-13/dev-setup ~/dev-setup
+node ~/dev-setup/install.js
 ```
 
 ## Update
 
 ```sh
-git -C ~/claude-code-setup pull && node ~/claude-code-setup/install.js
+git -C ~/dev-setup pull && node ~/dev-setup/install.js
 ```
 
 ## What the installer does
@@ -56,7 +56,7 @@ Edit the files in this repo, not in `~/.claude`, then re-run `install.js` and pu
 `install.js` doesn't touch these. With Herdr running:
 
 ```sh
-cp -r ~/claude-code-setup/herdr/. ~/.config/herdr-app/
+cp -r ~/dev-setup/herdr/. ~/.config/herdr-app/
 herdr-app do layout.switch --name main-reset
 herdr-app do app.theme --name catppuccin-mocha
 ```

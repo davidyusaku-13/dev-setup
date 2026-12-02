@@ -84,7 +84,7 @@ try {
   if (missing.length) {
     fs.mkdirSync(path.dirname(ignoreFile), { recursive: true });
     const sep = current && !current.endsWith("\n") ? "\n" : "";
-    fs.appendFileSync(ignoreFile, sep + "# Claude Code handoffs (claude-code-setup)\n" + missing.join("\n") + "\n");
+    fs.appendFileSync(ignoreFile, sep + "# Claude Code handoffs (dev-setup)\n" + missing.join("\n") + "\n");
     console.log("added handoff files to the global git ignore: " + ignoreFile);
   }
 } catch (e) {
