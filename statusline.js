@@ -60,6 +60,13 @@ function until(v) {
 // Columns a styled string takes on screen
 const width = (s) => s.replace(/\x1b\[[0-9;]*m/g, "").length;
 
+// More than two folders deep: keep the last two, as …/two/folders (the ~, / or C:\ at the start isn't a folder)
+function lastTwo(dir) {
+  const sep = dir.includes("\\") ? "\\" : "/";
+  const parts = dir.split(sep);
+  return parts.length > 3 ? ["…", ...parts.slice(-2)].join(sep) : dir;
+}
+
 // Keep the end of a path that's too long: …end/of/path
 const tail = (s, max) => (s.length > max ? "…" + s.slice(1 - max) : s);
 
@@ -78,6 +85,8 @@ process.stdin.on("end", () => {
   if (dir.toLowerCase() === home.toLowerCase()) dir = "~";
   else if (dir.toLowerCase().startsWith(home.toLowerCase() + "\\") || dir.toLowerCase().startsWith(home.toLowerCase() + "/"))
     dir = "~" + dir.slice(home.length);
+
+  dir = lastTwo(dir);
 
   // Git branch (short hash on a detached HEAD, nothing outside a repo), with * for uncommitted changes
   // and how far it is ahead of and behind its upstream
