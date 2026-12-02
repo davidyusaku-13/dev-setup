@@ -3,7 +3,7 @@
 My Claude Code status line, the `/handoff` and `/pickup` commands, hooks that make Claude run Python through uv and write Conventional Commits (all on Windows, Linux and macOS), and my [Herdr](#herdr) customizations.
 
 ```
-~\tmp │ main* │ Opus 5.5 medium │ ctx ▰▱▱▱▱▱ 6% │ cache 42m │ 5h ━━━━━━ 28% 4h2m │ wk ━━━━━━ 4% 3d19h
+~\tmp │ main* ↑1 ↓2 │ #12 │ Opus 5.5 medium │ ctx ▰▱▱▱▱▱ 6% │ cache 42m │ 5h ━━━━━━ 28% 4h2m │ wk ━━━━━━ 4% 3d19h
 ```
 
 ## Install on a new machine

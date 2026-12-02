@@ -1,5 +1,5 @@
 // Claude Code status line, e.g.
-// ~\tmp │ main* │ Opus 5.5 medium │ ctx ▰▱▱▱▱▱ 6% │ cache 42m │ 5h ━━━━━━ 28% 4h2m │ wk ━━━━━━ 4% 3d19h
+// ~\tmp │ main* ↑1 ↓2 │ #12 │ Opus 5.5 medium │ ctx ▰▱▱▱▱▱ 6% │ cache 42m │ 5h ━━━━━━ 28% 4h2m │ wk ━━━━━━ 4% 3d19h
 const { execFileSync } = require("child_process");
 const os = require("os");
 const fs = require("fs");
@@ -80,7 +80,8 @@ process.stdin.on("end", () => {
     dir = "~" + dir.slice(home.length);
 
   // Git branch (short hash on a detached HEAD, nothing outside a repo), with * for uncommitted changes
-  let branch = "", dirty = false;
+  // and how far it is ahead of and behind its upstream
+  let branch = "", dirty = false, sync = "";
   try {
     const out = execFileSync("git", ["--no-optional-locks", "-C", cwd, "status", "--porcelain=v2", "--branch"],
       { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 3000, maxBuffer: 16 * 1024 * 1024 });
@@ -88,7 +89,13 @@ process.stdin.on("end", () => {
     const oid = (/^# branch\.oid (.*)$/m.exec(out) || [])[1] || "";
     branch = head === "(detached)" ? oid.slice(0, 7) : head;
     dirty = /^[^#\n]/m.test(out);
+    const ab = /^# branch\.ab \+(\d+) -(\d+)$/m.exec(out); // absent without an upstream
+    if (ab) sync = (ab[1] !== "0" ? " ↑" + ab[1] : "") + (ab[2] !== "0" ? " ↓" + ab[2] : "");
   } catch (e) {}
+
+  // Open pull request for the branch, colored by review state
+  const PR = { approved: "32", pending: "33", changes_requested: "31", draft: "90" };
+  const pr = j.pr && num(j.pr.number) !== null ? sgr(PR[j.pr.review_state] || "34", "#" + j.pr.number) : "";
 
   const effort = (j.effort && typeof j.effort.level === "string" && j.effort.level) || "";
   const name = (j.model && j.model.display_name) || "";
@@ -135,15 +142,17 @@ process.stdin.on("end", () => {
   // sets COLUMNS and needs 4 of them for its own spacing; without it, show everything.
   const max = (Number(process.env.COLUMNS) || Infinity) - 4;
   const line = (step) => [
-    step >= 8 ? "" : sgr("1;36", step >= 1 ? tail(dir, 20) : dir),
-    step >= 7 || !branch ? "" : sgr("34", step >= 1 ? tail(branch, 20) : branch) + (dirty ? sgr("33", "*") : ""),
-    step >= 6 || !name ? "" : sgr("1;35", name) + (effort && step < 4 ? " " + sgr("35", effort) : ""),
+    step >= 9 ? "" : sgr("1;36", step >= 1 ? tail(dir, 20) : dir),
+    step >= 8 || !branch ? "" : sgr("34", step >= 1 ? tail(branch, 20) : branch) + (dirty ? sgr("33", "*") : "") +
+      (step >= 6 ? "" : sgr("34", sync)),
+    step >= 6 ? "" : pr,
+    step >= 7 || !name ? "" : sgr("1;35", name) + (effort && step < 4 ? " " + sgr("35", effort) : ""),
     ctx,
     step >= 5 ? "" : cache,
     limit("5h", rl.five_hour, step < 3),
-    step >= 9 ? "" : limit("wk", rl.seven_day, step < 2),
+    step >= 10 ? "" : limit("wk", rl.seven_day, step < 2),
   ].filter(Boolean).join(dim(" │ "));
   let step = 0;
-  while (step < 9 && width(line(step)) > max) step++;
+  while (step < 10 && width(line(step)) > max) step++;
   process.stdout.write(line(step));
 });
