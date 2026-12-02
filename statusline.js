@@ -137,7 +137,7 @@ process.stdin.on("end", () => {
   const line = (step) => [
     step >= 8 ? "" : sgr("1;36", step >= 1 ? tail(dir, 20) : dir),
     step >= 7 || !branch ? "" : sgr("35", step >= 1 ? tail(branch, 20) : branch) + (dirty ? sgr("33", "*") : ""),
-    step >= 6 || !name ? "" : sgr("1;35", name) + (effort && step < 4 ? " " + sgr("33", effort) : ""),
+    step >= 6 || !name ? "" : sgr("1;35", name) + (effort && step < 4 ? " " + sgr("35", effort) : ""),
     ctx,
     step >= 5 ? "" : cache,
     limit("5h", rl.five_hour, step < 3),
