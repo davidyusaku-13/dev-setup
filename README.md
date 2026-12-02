@@ -8,17 +8,18 @@ My Claude Code status line, the `/handoff` and `/pickup` commands, hooks that ma
 
 ## Install on a new machine
 
-Requires `git` and `node`.
+Requires `git`, `node` and `gh`. The commands below work in Bash, Zsh and PowerShell.
 
 ```sh
-gh repo clone davidyusaku-13/dev-setup ~/dev-setup
-node ~/dev-setup/install.js
+gh repo clone davidyusaku-13/dev-setup "$HOME/dev-setup"
+node "$HOME/dev-setup/install.js"
 ```
 
 ## Update
 
 ```sh
-git -C ~/dev-setup pull && node ~/dev-setup/install.js
+git -C "$HOME/dev-setup" pull
+node "$HOME/dev-setup/install.js"
 ```
 
 ## What the installer does
@@ -54,10 +55,21 @@ Edit the files in this repo, not in `~/.claude`, then re-run `install.js` and pu
 - `mods/chrome-reset/`: the sidebar header plus two icons, one resetting the left and right panel widths, one evening out Spaces and Agents
 - `themes/catppuccin-*.json`: Mocha, Macchiato, Frappé and Latte
 
-`install.js` doesn't touch these. With Herdr running:
+`install.js` doesn't touch these. With Herdr running, copy them on Linux, macOS or Git Bash:
 
 ```sh
-cp -r ~/dev-setup/herdr/{layouts,mods,themes} ~/.config/herdr-app/
+cp -r "$HOME/dev-setup/herdr/layouts" "$HOME/dev-setup/herdr/mods" "$HOME/dev-setup/herdr/themes" "$HOME/.config/herdr-app/"
+```
+
+or in PowerShell:
+
+```powershell
+Copy-Item -Recurse -Force "$HOME/dev-setup/herdr/layouts", "$HOME/dev-setup/herdr/mods", "$HOME/dev-setup/herdr/themes" "$HOME/.config/herdr-app/"
+```
+
+Then, in either:
+
+```sh
 herdr-app do layout.switch --name main-reset
 herdr-app do app.theme --name catppuccin-mocha
 ```
