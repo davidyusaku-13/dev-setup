@@ -44,3 +44,19 @@ git -C ~/claude-code-setup pull && node ~/claude-code-setup/install.js
 ## Editing
 
 Edit the files in this repo, not in `~/.claude`, then re-run `install.js` and push.
+
+## Herdr
+
+`herdr/` mirrors the customized files in `~/.config/herdr-app`:
+
+- `layouts/main-reset.json`: Herdr's default layout using the header below
+- `mods/chrome-reset/`: the sidebar header plus two icons, one resetting the left and right panel widths, one evening out Spaces and Agents
+- `themes/catppuccin-*.json`: Mocha, Macchiato, Frappé and Latte
+
+`install.js` doesn't touch these. With Herdr running:
+
+```sh
+cp -r ~/claude-code-setup/herdr/. ~/.config/herdr-app/
+herdr-app do layout.switch --name main-reset
+herdr-app do app.theme --name catppuccin-mocha
+```
