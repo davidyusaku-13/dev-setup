@@ -28,7 +28,7 @@ git -C ~/dev-setup pull && node ~/dev-setup/install.js
 - Copies `hooks/*.js` to `~/.claude/hooks/`
 - Copies `themes/*.json` to `~/.claude/themes/`
 - Adds `**/.claude/handoff.md` and `**/.claude/handoff-auto.md` to your global git ignore file (`core.excludesFile`, or git's default `~/.config/git/ignore`), so handoffs never show up in any repo
-- Sets `idleCompaction: false`, `theme` (Catppuccin Mocha) and the `statusLine` key, and registers the hooks (PreToolUse, PreCompact, PostCompact) in `~/.claude/settings.json` with this machine's paths. Other settings and hooks are kept, re-running never duplicates entries, and the first run saves the original as `settings.json.bak` (later runs leave that backup alone).
+- Sets `idleCompaction: false`, `theme` (Catppuccin Mocha) and the `statusLine` key (refreshed every 60 seconds), and registers the hooks (PreToolUse, PreCompact, PostCompact) in `~/.claude/settings.json` with this machine's paths. Other settings and hooks are kept, re-running never duplicates entries, and the first run saves the original as `settings.json.bak` (later runs leave that backup alone).
 
 ## Commands
 

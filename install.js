@@ -46,7 +46,8 @@ settings.idleCompaction = false;
 // Claude Code reads ~/.claude/themes/<slug>.json as custom:<slug>
 settings.theme = "custom:catppuccin-mocha";
 
-settings.statusLine = { type: "command", command: `node "${fwd(path.join(dest, "statusline.js"))}"` };
+// Refresh every minute so the countdowns stay current while idle
+settings.statusLine = { type: "command", command: `node "${fwd(path.join(dest, "statusline.js"))}"`, refreshInterval: 60 };
 
 settings.hooks = settings.hooks || {};
 for (const [event, matcher, file, timeout] of HOOKS) {
