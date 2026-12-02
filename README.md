@@ -62,3 +62,7 @@ herdr-app do app.theme --name catppuccin-mocha
 ```
 
 The layout and mod are modified from [herdr-app](https://github.com/herdrdev/herdr-app) (Apache-2.0). Licenses and credits for everything in `herdr/` are in [herdr/ATTRIBUTION.md](herdr/ATTRIBUTION.md).
+
+## License
+
+[MIT](LICENSE), except `herdr/`, which has its own licenses (see [herdr/ATTRIBUTION.md](herdr/ATTRIBUTION.md)).
