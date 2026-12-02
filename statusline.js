@@ -136,7 +136,7 @@ process.stdin.on("end", () => {
   const max = (Number(process.env.COLUMNS) || Infinity) - 4;
   const line = (step) => [
     step >= 8 ? "" : sgr("1;36", step >= 1 ? tail(dir, 20) : dir),
-    step >= 7 || !branch ? "" : sgr("35", step >= 1 ? tail(branch, 20) : branch) + (dirty ? sgr("33", "*") : ""),
+    step >= 7 || !branch ? "" : sgr("34", step >= 1 ? tail(branch, 20) : branch) + (dirty ? sgr("33", "*") : ""),
     step >= 6 || !name ? "" : sgr("1;35", name) + (effort && step < 4 ? " " + sgr("35", effort) : ""),
     ctx,
     step >= 5 ? "" : cache,
