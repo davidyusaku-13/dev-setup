@@ -1,5 +1,5 @@
 // Claude Code status line, e.g.
-// ~\tmp │ main │ Fable 5.2 medium │ ctx ▰▱▱▱▱▱ 6% │ 5h ━━━━━━ 28% 4h2m left │ wk ━━━━━━ 4% 3d19h left
+// ~\tmp │ main* │ Opus 5.5 medium │ ctx ▰▱▱▱▱▱ 6% │ cache 42m │ 5h ━━━━━━ 28% 4h2m │ wk ━━━━━━ 4% 3d19h
 const { execFileSync } = require("child_process");
 const os = require("os");
 const fs = require("fs");
@@ -10,7 +10,6 @@ const num = (v) => (typeof v === "number" && isFinite(v) ? v : null);
 // ANSI styling: wrap text in one or more SGR codes
 const sgr = (codes, s) => (s ? "\x1b[" + codes + "m" + s + "\x1b[0m" : "");
 const dim = (s) => sgr("2", s);
-const bold = (s) => sgr("1", s);
 
 // Green below 50%, yellow below 80%, red from 80%
 const level = (pct) => (pct >= 80 ? "31" : pct >= 50 ? "33" : "32");
@@ -36,13 +35,6 @@ function meter(label, pct, note, style = LIMIT) {
   return note ? out + " " + sgr("90", note) : out;
 }
 
-// 1234 -> 1.2k, 1234567 -> 1.2M
-function tokens(n) {
-  if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
-  if (n >= 1e3) return (n / 1e3).toFixed(1) + "k";
-  return String(Math.round(n));
-}
-
 // Accepts epoch seconds, epoch milliseconds or an ISO date string; returns ms or null
 function toMs(v) {
   if (typeof v === "number" && isFinite(v)) return v < 1e12 ? v * 1000 : v;
@@ -53,7 +45,7 @@ function toMs(v) {
   return null;
 }
 
-// Time left until a reset: 3d4h, 2h13m, 45m
+// Time left until a moment: 3d4h, 2h13m, 45m
 function until(v) {
   const ms = toMs(v);
   if (ms === null) return "";
@@ -64,6 +56,12 @@ function until(v) {
   if (h) return h + "h" + m + "m";
   return m + "m";
 }
+
+// Columns a styled string takes on screen
+const width = (s) => s.replace(/\x1b\[[0-9;]*m/g, "").length;
+
+// Keep the end of a path that's too long: …end/of/path
+const tail = (s, max) => (s.length > max ? "…" + s.slice(1 - max) : s);
 
 let raw = "";
 process.stdin.setEncoding("utf8");
@@ -81,27 +79,36 @@ process.stdin.on("end", () => {
   else if (dir.toLowerCase().startsWith(home.toLowerCase() + "\\") || dir.toLowerCase().startsWith(home.toLowerCase() + "/"))
     dir = "~" + dir.slice(home.length);
 
-  // Git branch (short hash on a detached HEAD, nothing outside a repo)
-  let branch = "";
+  // Git branch (short hash on a detached HEAD, nothing outside a repo), with * for uncommitted changes
+  let branch = "", dirty = false;
   try {
-    // branch --show-current also works in a fresh repo with no commits; empty on detached HEAD
-    branch = execFileSync("git", ["--no-optional-locks", "-C", cwd, "branch", "--show-current"],
-      { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 3000 }).trim();
-    if (!branch) {
-      branch = execFileSync("git", ["--no-optional-locks", "-C", cwd, "rev-parse", "--short", "HEAD"],
-        { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 3000 }).trim();
-    }
-  } catch (e) { branch = ""; }
+    const out = execFileSync("git", ["--no-optional-locks", "-C", cwd, "status", "--porcelain=v2", "--branch"],
+      { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 3000, maxBuffer: 16 * 1024 * 1024 });
+    const head = (/^# branch\.head (.*)$/m.exec(out) || [])[1] || "";
+    const oid = (/^# branch\.oid (.*)$/m.exec(out) || [])[1] || "";
+    branch = head === "(detached)" ? oid.slice(0, 7) : head;
+    dirty = /^[^#\n]/m.test(out);
+  } catch (e) {}
 
-  // Model name with the reasoning effort level dimmed after it
   const effort = (j.effort && typeof j.effort.level === "string" && j.effort.level) || "";
   const name = (j.model && j.model.display_name) || "";
-  const model = name ? sgr("1;35", name) + (effort ? " " + sgr("33", effort) : "") : "";
 
   // Context window usage
   const cw = j.context_window || {};
   // Absent until the session's first API call; a new session's context is effectively empty
   const ctx = meter("ctx", num(cw.used_percentage) ?? 0, "", CONTEXT);
+
+  // Time left on the main conversation's prompt cache; absent until the first API call
+  const pc = j.prompt_cache;
+  let cache = "";
+  if (pc && pc.caching_observed !== false) {
+    const ms = toMs(pc.expires_at);
+    const left = ms === null ? 0 : ms - Date.now();
+    const total = pc.ttl === "1h" ? 3600000 : 300000;
+    // Green while warm, yellow in the last fifth of its life, gray once cold
+    cache = sgr("1", "cache") + " " +
+      (pc.warm && left > 0 ? sgr(left < total / 5 ? "33" : "32", until(ms)) : sgr("90", "cold"));
+  }
 
   // Rate limits (only present on subscription plans): share used, then time until reset.
   // They're also absent until the first API call, so remember the last ones seen (they're
@@ -115,17 +122,28 @@ process.stdin.on("end", () => {
   } else {
     try { rl = JSON.parse(fs.readFileSync(cacheFile, "utf8")); } catch (e) { rl = {}; }
   }
-  const limit = (label, o) => {
+  const limit = (label, o, showLeft) => {
     if (!o) return "";
     const ms = toMs(o.resets_at);
     // A window whose reset time has passed has started over
     if (ms !== null && ms <= Date.now()) return meter(label, 0, "");
     const t = until(o.resets_at);
-    return meter(label, num(o.used_percentage), t ? t + " left" : "");
+    return meter(label, num(o.used_percentage), showLeft ? t : "");
   };
-  const five = limit("5h", rl.five_hour);
-  const week = limit("wk", rl.seven_day);
 
-  const parts = [sgr("1;36", dir), sgr("35", branch), model, ctx, five, week];
-  process.stdout.write(parts.filter(Boolean).join(dim(" │ ")));
+  // Too wide for the terminal? Each step shortens or drops one more thing, least important first. Claude Code
+  // sets COLUMNS and needs 4 of them for its own spacing; without it, show everything.
+  const max = (Number(process.env.COLUMNS) || Infinity) - 4;
+  const line = (step) => [
+    step >= 8 ? "" : sgr("1;36", step >= 1 ? tail(dir, 20) : dir),
+    step >= 7 || !branch ? "" : sgr("35", step >= 1 ? tail(branch, 20) : branch) + (dirty ? sgr("33", "*") : ""),
+    step >= 6 || !name ? "" : sgr("1;35", name) + (effort && step < 4 ? " " + sgr("33", effort) : ""),
+    ctx,
+    step >= 5 ? "" : cache,
+    limit("5h", rl.five_hour, step < 3),
+    step >= 9 ? "" : limit("wk", rl.seven_day, step < 2),
+  ].filter(Boolean).join(dim(" │ "));
+  let step = 0;
+  while (step < 9 && width(line(step)) > max) step++;
+  process.stdout.write(line(step));
 });
