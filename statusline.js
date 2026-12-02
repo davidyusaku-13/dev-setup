@@ -1,5 +1,5 @@
 // Claude Code status line, e.g.
-// ~\tmp │ main │ Fable 5.2 medium │ ctx ━━━━━━ 6% │ 5h ━━━━━━ 28% 4h2m left │ wk ━━━━━━ 4% 3d19h left
+// ~\tmp │ main │ Fable 5.2 medium │ ctx ▰▱▱▱▱▱ 6% │ 5h ━━━━━━ 28% 4h2m left │ wk ━━━━━━ 4% 3d19h left
 const { execFileSync } = require("child_process");
 const os = require("os");
 const fs = require("fs");
@@ -15,20 +15,24 @@ const bold = (s) => sgr("1", s);
 // Green below 50%, yellow below 80%, red from 80%
 const level = (pct) => (pct >= 80 ? "31" : pct >= 50 ? "33" : "32");
 
-// Thin 6-cell meter: filled cells take the level color, the rest are dark gray
-function bar(pct) {
+// Meter styles: the context window is a different kind of thing from the rate limits, so it looks different
+const LIMIT = { label: "1;34", full: "━", empty: "━" };
+const CONTEXT = { label: "1", full: "▰", empty: "▱" };
+
+// 6-cell meter: filled cells take the level color, the rest are dark gray
+function bar(pct, style) {
   const width = 6;
   const p = Math.min(100, Math.max(0, pct));
   let fill = Math.round((p / 100) * width);
   if (p > 0 && fill === 0) fill = 1;
-  return sgr(level(p), "━".repeat(fill)) + dim("━".repeat(width - fill));
+  return sgr(level(p), style.full.repeat(fill)) + dim(style.empty.repeat(width - fill));
 }
 
 // "ctx ━━━━━━ 6%" with an optional grey note after it
-function meter(label, pct, note) {
-  const lab = sgr("1;34", label);
+function meter(label, pct, note, style = LIMIT) {
+  const lab = sgr(style.label, label);
   if (pct === null) return note ? lab + " " + sgr("90", note) : "";
-  const out = lab + " " + bar(pct) + " " + sgr(level(pct), Math.round(pct) + "%");
+  const out = lab + " " + bar(pct, style) + " " + sgr(level(pct), Math.round(pct) + "%");
   return note ? out + " " + sgr("90", note) : out;
 }
 
@@ -97,7 +101,7 @@ process.stdin.on("end", () => {
   // Context window usage
   const cw = j.context_window || {};
   // Absent until the session's first API call; a new session's context is effectively empty
-  const ctx = meter("ctx", num(cw.used_percentage) ?? 0, "");
+  const ctx = meter("ctx", num(cw.used_percentage) ?? 0, "", CONTEXT);
 
   // Rate limits (only present on subscription plans): share used, then time until reset.
   // They're also absent until the first API call, so remember the last ones seen (they're

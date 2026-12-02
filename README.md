@@ -3,7 +3,7 @@
 My Claude Code status line, the `/handoff` and `/pickup` commands, and a hook that makes Claude run Python through uv. Works on Windows, Linux and macOS.
 
 ```
-~\tmp │ main │ Opus 5.5 medium │ ctx ━━━━━━ 6% │ 5h ━━━━━━ 28% 4h2m left │ wk ━━━━━━ 4% 3d19h left
+~\tmp │ main │ Opus 5.5 medium │ ctx ▰▱▱▱▱▱ 6% │ 5h ━━━━━━ 28% 4h2m left │ wk ━━━━━━ 4% 3d19h left
 ```
 
 ## Install on a new machine
