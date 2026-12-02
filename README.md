@@ -56,7 +56,9 @@ Edit the files in this repo, not in `~/.claude`, then re-run `install.js` and pu
 `install.js` doesn't touch these. With Herdr running:
 
 ```sh
-cp -r ~/dev-setup/herdr/. ~/.config/herdr-app/
+cp -r ~/dev-setup/herdr/{layouts,mods,themes} ~/.config/herdr-app/
 herdr-app do layout.switch --name main-reset
 herdr-app do app.theme --name catppuccin-mocha
 ```
+
+The layout and mod are modified from [herdr-app](https://github.com/herdrdev/herdr-app) (Apache-2.0). Licenses and credits for everything in `herdr/` are in [herdr/ATTRIBUTION.md](herdr/ATTRIBUTION.md).

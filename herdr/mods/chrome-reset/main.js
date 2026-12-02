@@ -1,3 +1,4 @@
+// Modified from mods/workspace-chrome/main.js in herdr-app 0.1.18 (Apache-2.0): adds reset buttons.
 import { View, div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { theme, run, props, window, shared, setShared, updates, layout } from "herdr";
