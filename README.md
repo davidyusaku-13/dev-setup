@@ -26,8 +26,9 @@ git -C ~/dev-setup pull && node ~/dev-setup/install.js
 - Copies `statusline.js` to `~/.claude/statusline.js`
 - Copies `commands/*.md` to `~/.claude/commands/`
 - Copies `hooks/*.js` to `~/.claude/hooks/`
+- Copies `themes/*.json` to `~/.claude/themes/`
 - Adds `**/.claude/handoff.md` and `**/.claude/handoff-auto.md` to your global git ignore file (`core.excludesFile`, or git's default `~/.config/git/ignore`), so handoffs never show up in any repo
-- Sets `idleCompaction: false` and the `statusLine` key, and registers the hooks (PreToolUse, PreCompact, PostCompact) in `~/.claude/settings.json` with this machine's paths. Other settings and hooks are kept, re-running never duplicates entries, and the first run saves the original as `settings.json.bak` (later runs leave that backup alone).
+- Sets `idleCompaction: false`, `theme` (Catppuccin Mocha) and the `statusLine` key, and registers the hooks (PreToolUse, PreCompact, PostCompact) in `~/.claude/settings.json` with this machine's paths. Other settings and hooks are kept, re-running never duplicates entries, and the first run saves the original as `settings.json.bak` (later runs leave that backup alone).
 
 ## Commands
 
@@ -63,6 +64,10 @@ herdr-app do app.theme --name catppuccin-mocha
 
 The layout and mod are modified from [herdr-app](https://github.com/herdrdev/herdr-app) (Apache-2.0). Licenses and credits for everything in `herdr/` are in [herdr/ATTRIBUTION.md](herdr/ATTRIBUTION.md).
 
+## Theme
+
+`themes/catppuccin-mocha.json` gives Claude Code the same [Catppuccin](https://github.com/catppuccin/catppuccin) Mocha palette and mauve accent as the Herdr theme. Change it with `/theme`; re-running `install.js` sets it back.
+
 ## License
 
-[MIT](LICENSE), except `herdr/`, which has its own licenses (see [herdr/ATTRIBUTION.md](herdr/ATTRIBUTION.md)).
+[MIT](LICENSE), except `herdr/`, which has its own licenses (see [herdr/ATTRIBUTION.md](herdr/ATTRIBUTION.md)). `themes/` uses the Catppuccin palette (MIT, [license](herdr/licenses/LICENSE-Catppuccin.txt)).

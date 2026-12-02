@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Installs the status line, slash commands and hooks into ~/.claude (Windows, Linux, macOS).
-// Safe to re-run: files are overwritten, and settings.json only gets the statusLine key
+// Installs the status line, slash commands, hooks and theme into ~/.claude (Windows, Linux, macOS).
+// Safe to re-run: files are overwritten, and settings.json only gets the statusLine and theme keys
 // and this repo's hook entries set; everything else in it is kept.
 const fs = require("fs");
 const path = require("path");
@@ -19,7 +19,7 @@ const copy = (rel) => {
   console.log("installed " + to);
 };
 copy("statusline.js");
-for (const dir of ["commands", "hooks"])
+for (const dir of ["commands", "hooks", "themes"])
   for (const f of fs.readdirSync(path.join(src, dir))) copy(path.join(dir, f));
 
 // Hooks this repo manages: [event, matcher (null = every trigger), script in ~/.claude/hooks, timeout]
@@ -42,6 +42,9 @@ if (fs.existsSync(settingsPath)) {
 
 // Idle compaction off: /keepwarm keeps the cache warm instead
 settings.idleCompaction = false;
+
+// Claude Code reads ~/.claude/themes/<slug>.json as custom:<slug>
+settings.theme = "custom:catppuccin-mocha";
 
 settings.statusLine = { type: "command", command: `node "${fwd(path.join(dest, "statusline.js"))}"` };
 
