@@ -1,6 +1,6 @@
 # claude-code-setup
 
-My Claude Code status line, the `/handoff` and `/pickup` commands, and a hook that makes Claude run Python through uv. Works on Windows, Linux and macOS.
+My Claude Code status line, the `/handoff` and `/pickup` commands, and hooks that make Claude run Python through uv and write Conventional Commits. Works on Windows, Linux and macOS.
 
 ```
 ~\tmp │ main │ Opus 5.5 medium │ ctx ▰▱▱▱▱▱ 6% │ 5h ━━━━━━ 28% 4h2m left │ wk ━━━━━━ 4% 3d19h left
@@ -38,6 +38,7 @@ git -C ~/claude-code-setup pull && node ~/claude-code-setup/install.js
 ## Hooks
 
 - `prefer-uv.js` (PreToolUse on Bash/PowerShell) denies raw `python`, `python3`, `py` and `pip` calls and tells Claude to use `uv run`, `uv pip` or `uvx` instead. Commands already going through uv pass.
+- `conventional-commit.js` (PreToolUse on Bash/PowerShell) denies `git commit` when the message isn't a [Conventional Commit](https://www.conventionalcommits.org) (`type(optional-scope): description`) or can't be read from the command. Commits with no new message (`--amend --no-edit`, `--fixup`, ...) pass. It only covers commits Claude makes, not ones you type in a terminal.
 - `handoff-precompact.js` + `handoff-postcompact.js` make every compaction (automatic or `/compact`) write its summary as a handoff doc to `.claude/handoff-auto.md`. Before compacting, the PreCompact hook reads the transcript JSONL with a script (no tokens spent) and gives the summarizer the exact list of files changed through Write/Edit calls, plus every other project file modified since the session started (a bounded scan that skips `.git`, `node_modules`, build output and similar), so the change record is right even without git and includes shell-made changes. It's a separate file from `.claude/handoff.md`, so an automatic compaction never overwrites a handoff you wrote yourself.
 
 ## Editing

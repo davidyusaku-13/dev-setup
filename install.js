@@ -25,6 +25,7 @@ for (const dir of ["commands", "hooks"])
 // Hooks this repo manages: [event, matcher (null = every trigger), script in ~/.claude/hooks, timeout]
 const HOOKS = [
   ["PreToolUse", "Bash|PowerShell", "prefer-uv.js", 10],
+  ["PreToolUse", "Bash|PowerShell", "conventional-commit.js", 10],
   ["PreCompact", null, "handoff-precompact.js", 30],
   ["PostCompact", null, "handoff-postcompact.js", 30],
 ];
