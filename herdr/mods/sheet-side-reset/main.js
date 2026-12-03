@@ -54,7 +54,8 @@ export default class SheetSide extends View {
       .on_mouse_down("left", (_e, cx) => cx.stop_propagation()).on_click(() => run("app.palette"))
       .child(image("frame/welcome/herdr.png").size(16).rounded(4).flex_none())
       .child(div().flex_1().min_w(0).truncate().text_size(12.5).child("Search or run"))
-      .when(Boolean(hint) && width >= 210, el => el.child(div().flex_none().text_size(11).child(hint)));
+      // The reset buttons take 58px of this row, so the hint only shows in a sidebar wider than the default 268.
+      .when(Boolean(hint) && width >= 320, el => el.child(div().flex_none().text_size(11).child(hint)));
   }
 
   top(t, narrow, mac, width) {
