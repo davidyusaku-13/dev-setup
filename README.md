@@ -18,7 +18,7 @@ From left to right:
 - **cache**: time left on the prompt cache. Green while warm, yellow in the last fifth of its lifetime, `cold` once it has expired.
 - **5h / wk**: subscription rate-limit usage and the time until each resets. The last values seen are saved, so they show even before the session's first message.
 
-Meters are green below 50%, yellow below 80% and red from 80%. The line refreshes every 60 seconds. If it's wider than the terminal, it drops the least important parts first: reset timers, effort, cache, ahead/behind and the PR, then the model, branch and folder.
+Meters are green below 50%, yellow below 80% and red from 80%. The line refreshes every 60 seconds. If it's wider than the terminal, it first cuts the folder and branch to 20 characters, then drops the least important parts: reset timers, effort, cache, ahead/behind and the PR, then the model, branch and folder.
 
 ## Install on a new machine
 
