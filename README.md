@@ -65,8 +65,8 @@ Edit the files in this repo, not in `~/.claude`, then re-run `install.js` and pu
 
 `herdr/` mirrors the customized files in `~/.config/herdr-app`:
 
-- `layouts/main-reset.json`: Herdr's default layout using the header below
-- `mods/chrome-reset/`: the sidebar header plus two icons, one resetting the left and right panel widths, one evening out Spaces and Agents
+- `layouts/main-reset.json`: Herdr's default layout (0.1.19) using the top row below
+- `mods/sheet-side-reset/`: the sidebar's top row plus two icons beside search, one resetting the left and right panel widths, one evening out Spaces and Agents
 - `themes/catppuccin-*.json`: Mocha, Macchiato, Frappé and Latte
 
 `install.js` doesn't touch these. With Herdr running, copy them on Linux, macOS or Git Bash:
