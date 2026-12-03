@@ -6,6 +6,20 @@ My Claude Code status line, the `/handoff` and `/pickup` commands, hooks that ma
 ~\tmp │ main* ↑1 ↓2 │ #12 │ Opus 5.5 medium │ ctx ▰▱▱▱▱▱ 6% │ cache 42m │ 5h ━━━━━━ 28% 4h2m │ wk ━━━━━━ 4% 3d19h
 ```
 
+## Status line
+
+From left to right:
+
+- **Folder**: home becomes `~`. Paths more than two folders deep keep only the last two (`…/dev/project`).
+- **Branch** (blue): a short commit hash on a detached HEAD, nothing outside a repo. `*` (yellow) means uncommitted changes, and `↑n ↓n` are commits ahead of and behind the upstream.
+- **Pull request**: `#12` for the branch's open PR. Green when approved, yellow while review is pending, red when changes were requested, gray for a draft.
+- **Model and effort** (magenta).
+- **ctx**: how full the context window is.
+- **cache**: time left on the prompt cache. Green while warm, yellow in the last fifth of its lifetime, `cold` once it has expired.
+- **5h / wk**: subscription rate-limit usage and the time until each resets. The last values seen are saved, so they show even before the session's first message.
+
+Meters are green below 50%, yellow below 80% and red from 80%. The line refreshes every 60 seconds. If it's wider than the terminal, it drops the least important parts first: reset timers, effort, cache, ahead/behind and the PR, then the model, branch and folder.
+
 ## Install on a new machine
 
 Requires `git`, `node` and `gh`. The commands below work in Bash, Zsh and PowerShell.
