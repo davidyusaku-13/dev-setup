@@ -35,6 +35,8 @@
     "dim": "#8c8fa1",
     "accent": "#8839ef",
     "accent_foreground": "#eff1f5",
+    "solid": "#4c4f69",
+    "solid_foreground": "#eff1f5",
     "working": "#df8e1d",
     "blocked": "#d20f39",
     "done": "#40a02b",
