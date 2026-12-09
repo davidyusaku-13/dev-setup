@@ -432,6 +432,7 @@
     }
   ],
   "background": "chrome",
+  "font": "GeistMono Nerd Font Mono",
   "terminal_padding": [
     6,
     18

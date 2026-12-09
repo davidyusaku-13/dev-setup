@@ -65,7 +65,7 @@ Edit the files in this repo, not in `~/.claude`, then re-run `install.js` and pu
 
 `herdr/` mirrors the customized files in `~/.config/herdr-app`:
 
-- `layouts/main-reset.json`: Herdr's default layout (0.1.19) using the top row below
+- `layouts/main-reset.json`: Herdr's default layout (0.1.19) using the top row below, with [GeistMono Nerd Font Mono](https://github.com/ryanoasis/nerd-fonts/releases) as the terminal font (Herdr falls back to JetBrains Mono where it isn't installed)
 - `mods/sheet-side-reset/`: the sidebar's top row plus two icons beside search, one resetting the left and right panel widths, one evening out Spaces and Agents
 - `themes/catppuccin-*.json`: Mocha, Macchiato, Frappé and Latte
 
