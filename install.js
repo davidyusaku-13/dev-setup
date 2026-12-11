@@ -26,6 +26,7 @@ for (const dir of ["commands", "hooks", "themes"])
 const HOOKS = [
   ["PreToolUse", "Bash|PowerShell", "prefer-uv.js", 10],
   ["PreToolUse", "Bash|PowerShell", "conventional-commit.js", 10],
+  ["PreToolUse", "Bash|PowerShell", "commit-message-check.js", 60],
   ["PreCompact", null, "handoff-precompact.js", 30],
   ["PostCompact", null, "handoff-postcompact.js", 30],
 ];

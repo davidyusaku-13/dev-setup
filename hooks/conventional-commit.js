@@ -82,7 +82,8 @@ function segments(s, ps) {
 }
 
 // The message of a `git commit` segment: null if it isn't one or brings no new message,
-// else { text }, with text null when it can't be read
+// else { text, dir, all }: text is null when it can't be read, dir is the repo folder (-C applied),
+// all is true for -a / --all (tracked changes get staged by the commit itself)
 function commitMessage(words, bodies, cwd) {
   const expand = (s) => s.replace(/\0(\d+)\0/g, (_, n) => bodies[n]);
   let i = 0;
@@ -98,13 +99,15 @@ function commitMessage(words, bodies, cwd) {
   const messages = [];
   let file = null;
   let reuse = false;
+  let all = false;
   for (i++; i < words.length && words[i] !== "--"; i++) {
     const w = words[i];
     if (w.startsWith("--")) {
       const eq = w.indexOf("=");
       const name = eq < 0 ? w : w.slice(0, eq);
       const value = () => (eq < 0 ? words[++i] || "" : w.slice(eq + 1));
-      if (name === "--message") messages.push(value());
+      if (name === "--all") all = true;
+      else if (name === "--message") messages.push(value());
       else if (name === "--file") file = value();
       else if (REUSE.has(name)) { reuse = true; value(); }
       else if (COMMIT_VALUE.has(name)) value();
@@ -113,6 +116,7 @@ function commitMessage(words, bodies, cwd) {
       for (let k = 1; k < w.length; k++) {
         const f = w[k];
         if (f === "u" || f === "S") break; // value, if any, is attached
+        if (f === "a") all = true;
         if (!"mFCct".includes(f)) continue;
         const value = w.slice(k + 1) || words[++i] || "";
         if (f === "m") messages.push(value);
@@ -123,15 +127,19 @@ function commitMessage(words, bodies, cwd) {
     }
   }
   if (reuse) return null;
-  if (messages.length) return { text: expand(messages.join("\n\n")) };
+  const found = (text) => ({ text, dir, all });
+  if (messages.length) return found(expand(messages.join("\n\n")));
   if (file === null) return null;
   if (file === "-") {
     const body = words.map((w) => w.match(/^<<(\0\d+\0)$/)).find(Boolean);
-    return { text: body ? expand(body[1]) : null };
+    return found(body ? expand(body[1]) : null);
   }
-  try { return { text: fs.readFileSync(path.resolve(dir, file), "utf8") }; }
-  catch { return { text: null }; }
+  try { return found(fs.readFileSync(path.resolve(dir, file), "utf8")); }
+  catch { return found(null); }
 }
+
+module.exports = { TYPES, SUBJECT, extractBodies, segments, commitMessage };
+if (require.main !== module) return;
 
 let raw = "";
 process.stdin.on("data", (d) => (raw += d));
